@@ -4,6 +4,7 @@ using TMPro;
 public class CoinCollector : MonoBehaviour
 {
     [SerializeField] private TMP_Text scoreText;
+    [SerializeField] private TMP_Text scoreOnEnd;
 
     public int score;
 
@@ -17,7 +18,7 @@ public class CoinCollector : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+        scoreOnEnd.text = "Your Score: " + score.ToString();
     }
 
     void OnTriggerEnter(Collider other)
@@ -28,6 +29,8 @@ public class CoinCollector : MonoBehaviour
         score = score + 10;
         Destroy(other.gameObject);
         UpdateScore();
+        
+        AudioManager.Instance.PlaySFX("Coin");
         
         }
     }

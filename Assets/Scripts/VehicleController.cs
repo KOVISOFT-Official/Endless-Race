@@ -12,15 +12,34 @@ public class VehicleController : MonoBehaviour
     public float leftLimit;
     public float rightLimit;
 
+    public GameObject TapToStart;
+    private bool gameStarted = false;
+
+
+    public GameObject OverUI;
+    public GameObject WinUI;
+
+    public SceneLoader sceneLoader;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        TapToStart.SetActive(true);
+        gameStarted = false;
+        OverUI.SetActive(false);
+        WinUI.SetActive(false);
     }
 
     // Update is called once per frame
     void Update()
     {
+        if (!gameStarted) 
+        { 
+            return; 
+        }
+
+        
+
         transform.position += Vector3.forward * forwardSpeed;
 
         if(Input.GetKey(KeyCode.LeftArrow)){
@@ -89,21 +108,6 @@ public class VehicleController : MonoBehaviour
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // //Ontime
 //     if(Input.GetMouseButtonDown(0)) 
 //     {
@@ -150,10 +154,46 @@ public class VehicleController : MonoBehaviour
 //         Debug.Log("Middle Up");
 //     }
 
-
-
-
-
-
     }
+
+    public void StartGame() 
+    { 
+            AudioManager.Instance.PlaySFX("Start");
+
+      gameStarted = true; 
+      if (TapToStart != null)
+        {
+          Destroy(TapToStart); 
+        }
+ 
+    
+    }
+
+
+private void OnCollisionEnter(Collision collision) 
+{ 
+    if (collision.gameObject.CompareTag("Obstacle")) 
+    {
+         gameStarted = false; 
+         sceneLoader.ZoomIn();
+        AudioManager.Instance.PlaySFX("Over");
+        OverUI.SetActive(true);
+         Debug.Log("Game Over!"); 
+    } 
+         
+}
+    void OnTriggerExit(Collider other)
+    {
+        if(other.CompareTag("Finish"))
+        {
+
+         gameStarted = false; 
+         WinUI.SetActive(true);
+        
+         sceneLoader.ZoomIn();
+         AudioManager.Instance.PlaySFX("Win");
+        
+        }
+    }
+
 }
